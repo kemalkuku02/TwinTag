@@ -1,0 +1,22 @@
+{
+  "name": "twintag",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "tsc",
+    "build": "tsc && vite build"
+  },
+  "type": "commonjs",
+  "dependencies": {
+    "@tanstack/react-query": "^5.108.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "lucide-react": "^1.91.0",
+    "prettier": "^3.10.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8"
+  },
+  "private": true
+}

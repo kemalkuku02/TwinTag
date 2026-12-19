@@ -1,0 +1,13 @@
+.venv/
+*.log
+*.db*
+*.zip
+state/
+outputs/
+node_modules/
+dist/
+.env
+__pycache__/
+.*cache/
+catboost_info/
+*.pyc

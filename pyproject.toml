@@ -1,0 +1,9 @@
+[tool.ruff]
+target-version = "py312"
+line-length = 90
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+[tool.ruff.lint.per-file-ignores]
+"test_flow.py" = ["E402"]
+[tool.pytest.ini_options]
+testpaths = ["test_flow.py"]

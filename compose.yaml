@@ -1,0 +1,37 @@
+x-common: &common
+  image: twintag-local
+  build: .
+  volumes: [artifacts:/state]
+  environment:
+    DATABASE_URL: postgresql+psycopg://twin:${DB_PASSWORD:-localonly}@db/twin
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: twin
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-localonly}
+      POSTGRES_DB: twin
+    volumes: [data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U twin"]
+      interval: 3s
+      retries: 20
+  init:
+    <<: *common
+    command: python bootstrap.py
+    depends_on:
+      db: {condition: service_healthy}
+  api:
+    <<: *common
+    ports: ["127.0.0.1:${PORT:-8080}:8080"]
+    depends_on:
+      init: {condition: service_completed_successfully}
+  worker:
+    <<: *common
+    command: python worker.py
+    restart: unless-stopped
+    depends_on:
+      init: {condition: service_completed_successfully}
+volumes:
+  data:
+  artifacts:

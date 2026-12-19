@@ -1,0 +1,12 @@
+*
+!*.py
+!*.tsx
+!*.css
+!package*.json
+!tsconfig.json
+!index.html
+!requirements.txt
+!examples/**
+
+!migrations/**
+**/__pycache__/**
