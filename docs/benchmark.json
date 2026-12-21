@@ -1,0 +1,598 @@
+{
+  "source": "https://data.dws.informatik.uni-mannheim.de/largescaleproductcorpus/data/wdc-products/50pair.zip",
+  "splits": [
+    "wdcproducts50cc50rnd000un_train_small.json.gz",
+    "wdcproducts50cc50rnd000un_valid_small.json.gz",
+    "wdcproducts50cc50rnd100un_gs.json.gz"
+  ],
+  "offers": [
+    1000,
+    1000,
+    1000
+  ],
+  "minilm": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+  "ablation": {
+    "main": {
+      "constant": {
+        "total": 480,
+        "auto": 379,
+        "correct": 379,
+        "precision": 1.0,
+        "coverage": 0.7895833333333333,
+        "review": 63,
+        "reviewShare": 0.13125,
+        "absent": 38,
+        "withoutLink": 63,
+        "ml": 259,
+        "falseLinks": 0,
+        "lost": 63,
+        "rules": 120,
+        "changedVsConstant": 0,
+        "reviewTop1": 54,
+        "top1": 433
+      },
+      "CatBoost": {
+        "total": 480,
+        "auto": 379,
+        "correct": 379,
+        "precision": 1.0,
+        "coverage": 0.7895833333333333,
+        "review": 63,
+        "reviewShare": 0.13125,
+        "absent": 38,
+        "withoutLink": 63,
+        "ml": 259,
+        "falseLinks": 0,
+        "lost": 63,
+        "rules": 120,
+        "changedVsConstant": 0,
+        "reviewTop1": 55,
+        "top1": 434
+      }
+    },
+    "variants": {
+      "constant": {
+        "total": 720,
+        "auto": 662,
+        "correct": 662,
+        "precision": 1.0,
+        "coverage": 0.9194444444444444,
+        "review": 0,
+        "reviewShare": 0.0,
+        "absent": 58,
+        "withoutLink": 0,
+        "ml": 551,
+        "falseLinks": 0,
+        "lost": 0,
+        "rules": 111,
+        "changedVsConstant": 0,
+        "reviewTop1": 0,
+        "top1": 662
+      },
+      "CatBoost": {
+        "total": 720,
+        "auto": 662,
+        "correct": 662,
+        "precision": 1.0,
+        "coverage": 0.9194444444444444,
+        "review": 0,
+        "reviewShare": 0.0,
+        "absent": 58,
+        "withoutLink": 0,
+        "ml": 551,
+        "falseLinks": 0,
+        "lost": 0,
+        "rules": 111,
+        "changedVsConstant": 0,
+        "reviewTop1": 0,
+        "top1": 662
+      }
+    },
+    "control": {
+      "constant": {
+        "total": 420,
+        "auto": 350,
+        "correct": 350,
+        "precision": 1.0,
+        "coverage": 0.8333333333333334,
+        "review": 34,
+        "reviewShare": 0.08095238095238096,
+        "absent": 36,
+        "withoutLink": 34,
+        "ml": 219,
+        "falseLinks": 0,
+        "lost": 34,
+        "rules": 131,
+        "changedVsConstant": 0,
+        "reviewTop1": 24,
+        "top1": 374
+      },
+      "CatBoost": {
+        "total": 420,
+        "auto": 350,
+        "correct": 350,
+        "precision": 1.0,
+        "coverage": 0.8333333333333334,
+        "review": 34,
+        "reviewShare": 0.08095238095238096,
+        "absent": 36,
+        "withoutLink": 34,
+        "ml": 219,
+        "falseLinks": 0,
+        "lost": 34,
+        "rules": 131,
+        "changedVsConstant": 0,
+        "reviewTop1": 26,
+        "top1": 376
+      }
+    },
+    "wdc": {
+      "constant": {
+        "total": 500,
+        "auto": 0,
+        "correct": 0,
+        "precision": null,
+        "coverage": 0.0,
+        "review": 400,
+        "reviewShare": 0.8,
+        "absent": 0,
+        "withoutLink": 500,
+        "ml": 0,
+        "falseLinks": 0,
+        "lost": 500,
+        "rules": 0,
+        "changedVsConstant": 0,
+        "reviewTop1": 256,
+        "top1": 269
+      },
+      "CatBoost": {
+        "total": 500,
+        "auto": 0,
+        "correct": 0,
+        "precision": null,
+        "coverage": 0.0,
+        "review": 400,
+        "reviewShare": 0.8,
+        "absent": 0,
+        "withoutLink": 500,
+        "ml": 0,
+        "falseLinks": 0,
+        "lost": 500,
+        "rules": 0,
+        "changedVsConstant": 0,
+        "reviewTop1": 230,
+        "top1": 233
+      },
+      "MiniLM": {
+        "total": 500,
+        "auto": 0,
+        "correct": 0,
+        "precision": null,
+        "coverage": 0.0,
+        "review": 400,
+        "reviewShare": 0.8,
+        "absent": 0,
+        "withoutLink": 500,
+        "ml": 0,
+        "falseLinks": 0,
+        "lost": 500,
+        "rules": 0,
+        "changedVsConstant": 0,
+        "reviewTop1": 236,
+        "top1": 244
+      },
+      "WDC_CatBoost": {
+        "total": 500,
+        "auto": 0,
+        "correct": 0,
+        "precision": null,
+        "coverage": 0.0,
+        "review": 400,
+        "reviewShare": 0.8,
+        "absent": 0,
+        "withoutLink": 500,
+        "ml": 0,
+        "falseLinks": 0,
+        "lost": 500,
+        "rules": 0,
+        "changedVsConstant": 0,
+        "reviewTop1": 255,
+        "top1": 269
+      }
+    }
+  },
+  "pair": {
+    "brand_model_rules": {
+      "precision": 0.8461538461538461,
+      "recall": 0.044,
+      "f1": 0.08365019011406843,
+      "matrix": [
+        [
+          3996,
+          4
+        ],
+        [
+          478,
+          22
+        ]
+      ],
+      "threshold": 1.0
+    },
+    "TF-IDF": {
+      "precision": 0.21785383903792785,
+      "recall": 0.942,
+      "f1": 0.3538692712246431,
+      "matrix": [
+        [
+          2309,
+          1691
+        ],
+        [
+          29,
+          471
+        ]
+      ],
+      "threshold": 0.29662312992547873
+    },
+    "MiniLM": {
+      "precision": 0.20390243902439023,
+      "recall": 0.836,
+      "f1": 0.32784313725490194,
+      "matrix": [
+        [
+          2368,
+          1632
+        ],
+        [
+          82,
+          418
+        ]
+      ],
+      "threshold": 0.6082320929821324
+    },
+    "CatBoost_v2": {
+      "precision": 0.47368421052631576,
+      "recall": 0.36,
+      "f1": 0.4090909090909091,
+      "matrix": [
+        [
+          3800,
+          200
+        ],
+        [
+          320,
+          180
+        ]
+      ],
+      "threshold": 0.0005693279857310034
+    },
+    "WDC_CatBoost": {
+      "precision": 0.5224806201550387,
+      "recall": 0.674,
+      "f1": 0.588646288209607,
+      "matrix": [
+        [
+          3692,
+          308
+        ],
+        [
+          163,
+          337
+        ]
+      ],
+      "threshold": 0.4143255170319202
+    },
+    "WDC_CatBoost_MiniLM": {
+      "precision": 0.4540023894862604,
+      "recall": 0.76,
+      "f1": 0.5684367988032909,
+      "matrix": [
+        [
+          3543,
+          457
+        ],
+        [
+          120,
+          380
+        ]
+      ],
+      "threshold": 0.30912266349819373
+    }
+  },
+  "shap": {
+    "CatBoost_v2": {
+      "maxResidual": 1.7763568394002505e-14,
+      "examples": [
+        {
+          "type": "FP",
+          "row": 859,
+          "score": 0.9855712645493688,
+          "base": -11.995658082871604,
+          "contributions": {
+            "cosine": 8.090194688697387,
+            "kind": 6.290950804540803,
+            "model": 1.0322974811364043,
+            "pack": 0.5010896241511743
+          }
+        },
+        {
+          "type": "FP",
+          "row": 4170,
+          "score": 0.9683083828531156,
+          "base": -11.995658082871604,
+          "contributions": {
+            "cosine": 7.6854990150711995,
+            "kind": 6.263526142041923,
+            "model": 1.0322974811364043,
+            "pack": 0.4645989494617278
+          }
+        },
+        {
+          "type": "FP",
+          "row": 2642,
+          "score": 0.9055644582463286,
+          "base": -11.995658082871604,
+          "contributions": {
+            "cosine": 7.470004529732754,
+            "kind": 5.539342189227512,
+            "pack": 0.5988671274226605,
+            "model": -0.34978009309220437
+          }
+        },
+        {
+          "type": "FN",
+          "row": 234,
+          "score": 9.827469436161242e-07,
+          "base": -11.995658082871604,
+          "contributions": {
+            "cosine": -1.2632974022512005,
+            "jaccard": -0.4578606693008978,
+            "model": 0.24988210428238775,
+            "fuzzy": -0.21026156702744722
+          }
+        },
+        {
+          "type": "FN",
+          "row": 1531,
+          "score": 2.047998774099774e-06,
+          "base": -11.995658082871604,
+          "contributions": {
+            "length": 0.966143251172179,
+            "cosine": -0.9496466382169757,
+            "jaccard": -0.41395404155779714,
+            "fuzzy": -0.24127681791671948
+          }
+        },
+        {
+          "type": "FN",
+          "row": 1587,
+          "score": 2.2418018504708694e-06,
+          "base": -11.995658082871604,
+          "contributions": {
+            "cosine": -1.1072165577777282,
+            "model": 0.4191398884542448,
+            "jaccard": -0.3998128129266267,
+            "fuzzy": -0.24559163181110621
+          }
+        }
+      ],
+      "importance": {
+        "cosine": 1.0023040723882348,
+        "fuzzy": 0.326461284904128,
+        "jaccard": 1.3083324856008645,
+        "length": 1.903763248948957,
+        "brand": 0.04068371115724019,
+        "mpn": 0.04036690850001245,
+        "gtin": 0.0,
+        "model": 0.28789435593364654,
+        "generation": 0.0,
+        "edition": 0.036198653512133264,
+        "ram": 0.01647459705600699,
+        "memory": 0.028898758650694644,
+        "color": 0.0272475319992773,
+        "port": 0.012499457372285904,
+        "pack": 0.09869865592918996,
+        "kind": 3.471812737293205
+      }
+    },
+    "WDC_CatBoost": {
+      "maxResidual": 5.329070518200751e-15,
+      "examples": [
+        {
+          "type": "FP",
+          "row": 2892,
+          "score": 0.9577211702301361,
+          "base": -3.506567915638928,
+          "contributions": {
+            "token_coverage": 2.08141483664388,
+            "cosine": 1.7903153652889574,
+            "numbers": 1.2307461122646841,
+            "codes": 0.5606529656724183
+          }
+        },
+        {
+          "type": "FP",
+          "row": 2908,
+          "score": 0.9440678950270788,
+          "base": -3.506567915638928,
+          "contributions": {
+            "token_coverage": 2.1037959420913435,
+            "cosine": 1.7356294334984304,
+            "numbers": 1.2607493670402479,
+            "codes": 0.5688329477848695
+          }
+        },
+        {
+          "type": "FP",
+          "row": 2376,
+          "score": 0.9340248540577153,
+          "base": -3.506567915638928,
+          "contributions": {
+            "cosine": 1.9979049555357822,
+            "token_coverage": 1.779150681024525,
+            "numbers": 1.383165006071383,
+            "codes": 0.5004713486892863
+          }
+        },
+        {
+          "type": "FN",
+          "row": 2608,
+          "score": 0.00272731418613098,
+          "base": -3.506567915638928,
+          "contributions": {
+            "token_coverage": -0.790291574384761,
+            "jaccard": -0.5851390217766552,
+            "cosine": -0.4645156622407976,
+            "fuzzy": 0.3638195186244466
+          }
+        },
+        {
+          "type": "FN",
+          "row": 2475,
+          "score": 0.005281661515698912,
+          "base": -3.506567915638928,
+          "contributions": {
+            "cosine": -0.9470565378433312,
+            "token_coverage": -0.6273717267838113,
+            "jaccard": -0.3871857072042649,
+            "edition": -0.18048757257462492
+          }
+        },
+        {
+          "type": "FN",
+          "row": 24,
+          "score": 0.033769424422698535,
+          "base": -3.506567915638928,
+          "contributions": {
+            "cosine": 0.9910522320725523,
+            "numbers": -0.9008049726320673,
+            "token_coverage": 0.652306009050297,
+            "fuzzy": -0.5799560660287618
+          }
+        }
+      ],
+      "importance": {
+        "cosine": 1.011776084828073,
+        "fuzzy": 0.26059940619347216,
+        "jaccard": 0.5367926719590598,
+        "length": 0.08982885808993238,
+        "brand": 0.0421730184182553,
+        "mpn": 0.0,
+        "gtin": 0.0,
+        "model": 0.23275929009044335,
+        "generation": 0.1294373812153324,
+        "edition": 0.030895912533669623,
+        "ram": 0.004331905224983413,
+        "memory": 0.0650755742620717,
+        "color": 0.05629794372056475,
+        "port": 0.0012733039864937768,
+        "pack": 0.0,
+        "kind": 0.006864082659276895,
+        "numbers": 0.6306806923992279,
+        "codes": 0.29504822747062015,
+        "token_coverage": 0.6363149895266438,
+        "title_equal": 0.0
+      }
+    },
+    "WDC_CatBoost_MiniLM": {
+      "maxResidual": 6.217248937900877e-15,
+      "examples": [
+        {
+          "type": "FP",
+          "row": 2892,
+          "score": 0.9505109209906865,
+          "base": -3.4946175009934746,
+          "contributions": {
+            "numbers": 1.9646068067969549,
+            "cosine": 1.597449170211699,
+            "token_coverage": 1.4785006363930473,
+            "jaccard": 0.6180236100626714
+          }
+        },
+        {
+          "type": "FP",
+          "row": 2798,
+          "score": 0.9418082599517247,
+          "base": -3.4946175009934746,
+          "contributions": {
+            "numbers": 2.0210510783643723,
+            "cosine": 1.601628870458138,
+            "token_coverage": 1.0503843111626046,
+            "jaccard": 0.666159818773164
+          }
+        },
+        {
+          "type": "FP",
+          "row": 1151,
+          "score": 0.9331379631542424,
+          "base": -3.4946175009934746,
+          "contributions": {
+            "numbers": 2.224554382403835,
+            "cosine": 1.9395050123120585,
+            "token_coverage": 0.6366139912455934,
+            "jaccard": 0.4312198284201382
+          }
+        },
+        {
+          "type": "FN",
+          "row": 2608,
+          "score": 0.0017694702573257046,
+          "base": -3.4946175009934746,
+          "contributions": {
+            "jaccard": -0.8176910928806488,
+            "numbers": -0.6365788953411378,
+            "brand": -0.4254234356544737,
+            "cosine": -0.3604883824778478
+          }
+        },
+        {
+          "type": "FN",
+          "row": 2475,
+          "score": 0.01168029056121676,
+          "base": -3.4946175009934746,
+          "contributions": {
+            "cosine": -0.7976002911161677,
+            "codes": 0.5046983616922834,
+            "jaccard": -0.49262897829426033,
+            "numbers": -0.19804878308652735
+          }
+        },
+        {
+          "type": "FN",
+          "row": 1126,
+          "score": 0.019068253356152944,
+          "base": -3.4946175009934746,
+          "contributions": {
+            "color": -1.192308594566064,
+            "cosine": 0.7510701373909404,
+            "numbers": -0.7369882208307261,
+            "jaccard": 0.6191935453496947
+          }
+        }
+      ],
+      "importance": {
+        "cosine": 0.9249204178917949,
+        "fuzzy": 0.18395305646050983,
+        "jaccard": 0.6916891848730604,
+        "length": 0.12138591180388597,
+        "brand": 0.05443869193295559,
+        "mpn": 0.0,
+        "gtin": 0.0,
+        "model": 0.1927167101233139,
+        "generation": 0.08617609364708652,
+        "edition": 0.0459304991738237,
+        "ram": 0.0030333665240824107,
+        "memory": 0.06465948459563699,
+        "color": 0.05631360328447733,
+        "port": 0.0017662477203724883,
+        "pack": 0.0,
+        "kind": 0.0044342278543453096,
+        "numbers": 0.874178044262346,
+        "codes": 0.20877283779533493,
+        "token_coverage": 0.3026454892951143,
+        "title_equal": 0.0,
+        "MiniLM": 0.34446010634758856
+      }
+    }
+  }
+}

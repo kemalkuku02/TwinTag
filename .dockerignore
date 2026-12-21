@@ -1,6 +1,7 @@
 *
 !*.py
 !*.tsx
+!ui/**
 !*.css
 !package*.json
 !tsconfig.json
@@ -10,3 +11,5 @@
 
 !migrations/**
 **/__pycache__/**
+
+!models/ru-en-v2/base.cbm

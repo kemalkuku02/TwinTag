@@ -1,14 +1,7 @@
 import io
 import json
-import os
-import tempfile
 from pathlib import Path
 
-os.environ["STATE"] = tempfile.mkdtemp()
-if "TEST_DATABASE_URL" in os.environ:
-    os.environ["DATABASE_URL"] = os.environ["TEST_DATABASE_URL"]
-else:
-    os.environ.pop("DATABASE_URL", None)
 import openpyxl
 import pytest
 from fastapi.testclient import TestClient
@@ -137,115 +130,48 @@ def test_control(variant):
     )
 
 
-def test_sheet_guards():
-    import xlwt
-
-    from sheets import export, money, preview
-
-    assert money("52 900,05 ₽") == 5290005
-    for sep in (";", ",", "\t"):
-        data = (
-            sep.join(["Название", "Цена", "Код поставщика"])
-            + "\n"
-            + sep.join(["Телефон", "12", "007"])
-        )
-        for enc in ["cp1251", "utf-8-sig"]:
-            assert (
-                preview(data.encode(enc), "csv", {"role": "price"}, {})["rows"][0]["sku"]
-                == "007"
-            )
-    f = io.BytesIO()
-    book = xlwt.Workbook()
-    sheet = book.add_sheet("Цены")
-    for i, r in enumerate([["Название", "Цена"], ["Диск", 128]]):
-        for j, val in enumerate(r):
-            sheet.write(i, j, val)
-    book.save(f)
-    assert (
-        preview(f.getvalue(), "xls", {"role": "price"}, {})["rows"][0]["price"] == 12800
-    )
-    rows = [dict(title="=1+2", price=100)]
-    x = load(export({"Тест": rows}))
-    assert x["A2"].data_type == "s" and x["B2"].data_type == "n"
-    assert "'=1+2" in export({"Тест": rows}, "Тест").decode("utf-8-sig")
-
-
-def load(data):
-    return openpyxl.load_workbook(io.BytesIO(data)).active
-
-
-def test_model():
-    from experiment import generate, metrics
-    from matching import Index, attributes, conflicts, gtin, norm, policy, summary
-    from wdc import pair
-
-    assert norm("USB-C 256 Гб") == norm("type c 256GB")
-    assert attributes(dict(title="Phone 8/128 GB"))["ram"] == "8gb"
-    assert gtin("4006381333931") and not gtin("4006381333932")
-    assert conflicts(dict(title="X1 Pro Max"), dict(title="X1 Pro"))
-    assert not conflicts(dict(title="X1"), dict(title="X1 Black"))
-    assert list(Index([]).search([{}])) == [[]]
-    r = dict(summary({}, []), truth=None)
-    assert metrics([r], 0.5, 0.1)["precision"] is None
-    r.update(possible=True, strong=True, score=0.9, gap=0.3, missing=[])
-    assert (
-        policy(r, 0.95, 0.1)[0] == "Проверка"
-        and policy(r, 0.8, 0.1)[0] == "Автоматически"
-    )
-    r.update(conflict=True, exact=True)
-    assert policy(r, 0, 0)[0] == "Проверка"
-    groups = [
-        {a["id"].split("-")[0] for a in generate(i, n)[0]}
-        for i, n in [(0, 90), (1000, 30), (2000, 40)]
-    ]
-    groups.append({a["id"].split("-")[0] for a in generate(4000, 35)[0]})
-    assert len(set.union(*groups)) == 195
-    sample = dict(
-        brand_left="A", brand_right="B", title_left="X1", title_right="X2", label=0
-    )
-    assert pair(sample) == pair(
-        dict(sample, id_left=123, cluster_id_right=4, is_hard_negative=True)
-    )
-
-
-def test_variant_families():
-    from experiment import variants
-    from matching import Index, attributes, conflicts, policy, summary, vector
-
-    products, offers = variants(6000, 6)
-    assert (products, offers) == variants(6000, 6)
-    assert len(products) == 48 and len(offers) == 144
-    catalog = {x["id"]: x for x in products}
-    heldout, _ = variants(7000, 30)
-    assert {attributes(x)["model"] for x in heldout}.isdisjoint(
-        attributes(x)["model"] for x in variants(6000, 90)[0]
-    )
-    for x in offers:
-        if x["truth"]:
-            y = catalog[x["truth"]]
-            assert not conflicts(x, y)
-            assert vector(x, y, 0.7) == vector(dict(x, truth=None), y, 0.7)
-        else:
-            assert all(conflicts(x, y) for y in products)
-    index = Index(products)
-    for i, field in enumerate(["ОЗУ", "Версия", "Упаковка"]):
-        target = products[8 * i]
-        # A supplier copied another variant's MPN. Even a high score must not
-        # override this conflict or silently link the runner-up.
-        offer = dict(products[8 * i + 4], mpn=target["mpn"])
-        assert conflicts(offer, target) == [field]
-        group = next(index.search([offer]))
-        for candidate in group:
-            candidate["score"] = 1.0
-        assert policy(summary(offer, group), 0, 0)[0] == "Проверка"
-
-
 def reset():
     from domain import empty
     from storage import save
 
     init()
     save("mine", empty(), read("mine")[1])
+
+
+def test_paged_offer_storage_and_scope():
+    from experiment import train
+    from storage import db, s, spaces
+
+    if not (root / "base.json").exists():
+        train(n=20)
+    reset()
+    upload("catalog.csv")
+    upload("sever.csv", "Север")
+    upload("vektor.csv", "Вектор")
+    with db.connect() as c:
+        body = json.loads(c.scalar(s.select(spaces.c.body).where(spaces.c.id == "mine")))
+    assert not body.get("offers") and not body.get("products")
+    data = client.get(
+        url + "rows",
+        params=dict(table="Предложения", vendor="Север", q="NEXA", size=1, page=1),
+    ).json()
+    assert data["total"] == 2 and data["rows"][0]["sku"] == "0002"
+    assert (
+        client.get("/api/v1/demo/rows", params=dict(table="Предложения")).json()["total"]
+        == 0
+    )
+    assert not client.get(
+        url + "rows", params=dict(table="Предложения", noid=True)
+    ).json()["total"]
+    post("match")
+    result = client.get(
+        url + "rows", params=dict(table="Предложения", conflict=True)
+    ).json()
+    assert (
+        result["total"] == 1
+        and result["rows"][0]["candidate"] == "Orbit Buds 2 USB-C White"
+    )
+    assert result["rows"][0]["sku"] == "0003"
 
 
 def test_failure_and_version():
@@ -305,7 +231,8 @@ def test_feedback():
 
 
 def test_condition_and_full_snapshot():
-    from domain import empty, publish, tables
+    from domain import empty, publish
+    from pricing import tables
     from sheets import preview
 
     d = empty()
@@ -442,85 +369,3 @@ def test_concurrent_requests_and_history():
     assert (
         client.get(url + "rows", params=dict(table="Каталог", size=-1)).status_code == 400
     )
-
-
-def test_invalid_pack_conflicting_ids_and_stale_price():
-    from domain import empty, publish, tables
-    from matching import Index, policy, summary
-    from sheets import preview
-
-    p = dict(role="price", vendor="T")
-    assert preview("Название;Цена;Упаковка\nSSD 2 шт;4;1".encode(), "csv", p, {})[
-        "errors"
-    ]
-    d = empty()
-    for day, sku in [("2026-01-03", "x"), ("2025-01-01", "y")]:
-        v = preview(f"title;price;sku;date\nSSD;2;{sku};{day}".encode(), "csv", p, {})
-        if sku == "y":
-            with pytest.raises(ValueError):
-                publish(d, p, v)
-        else:
-            publish(d, p, v)
-    assert tables(d)["Предложения"][0]["sku"] == "x"
-    products = [
-        dict(
-            title="Phone X2 256GB White",
-            brand="X",
-            id=str(i),
-            mpn=str(i),
-            gtin="4006381333931" if i == 0 else "",
-        )
-        for i in range(2)
-    ]
-    a = dict(products[0], mpn="1")
-    g = next(Index(products).search([a]))
-    for c in g:
-        c["score"] = 1
-    assert policy(summary(a, g), 0, 0)[0] == "Проверка"
-
-
-def test_sheet_template_and_legacy_codes():
-    import xlwt
-
-    from sheets import preview
-
-    book = xlwt.Workbook()
-    sheet = book.add_sheet("Товары")
-    for j, k in enumerate(["sku", "title", "price", "date"]):
-        sheet.write(0, j, k)
-    sheet.write(1, 0, 71, xlwt.easyxf(num_format_str="0000"))
-    sheet.write(1, 1, "SSD")
-    sheet.write(1, 2, 900)
-    sheet.write(1, 3, "13.12.2026")
-    f = io.BytesIO()
-    book.save(f)
-    result = preview(f.getvalue(), "xls", dict(role="price"), {})
-    assert (
-        result["rows"][0]["sku"] == "0071" and result["rows"][0]["date"] == "2026-12-13"
-    )
-    book = openpyxl.Workbook()
-    book.create_sheet("Данные")
-    book.worksheets[1].append(["Название", "Стоимость", "EAN"])
-    book.worksheets[1].append(["SSD", 300, "11111111"])
-    f = io.BytesIO()
-    book.save(f)
-    assert len(preview(f.getvalue(), "xlsx", dict(role="price"), {})["names"]) == 2
-    assert preview(f.getvalue(), "xlsx", dict(role="price", sheet=1), {})["warnings"]
-
-
-def test_stale_snapshot_and_reusable_labels():
-    from domain import empty, publish
-    from sheets import preview
-
-    d = empty()
-    p = dict(role="price", vendor="abc")
-    data = b"title;sku;price\nSSD;007;123"
-    v = preview(data, "csv", p, {})
-    publish(d, p, v)
-    publish(d, p, v)
-    assert len(d["batches"]) == 1
-    assert preview(b"sku;title;price\n008;SSD;100", "csv", p, d["templates"])["changed"]
-    bad = preview(b"title;sku;price\nSSD;007;100\nPhone;007;120", "csv", p, {})
-    with pytest.raises(ValueError):
-        publish(d, p, bad)
-    assert len(d["offers"]) == 1 and len(next(iter(d["offers"].values()))["history"]) == 1

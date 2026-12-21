@@ -288,7 +288,7 @@ def train(key="base", d=None, progress=print, n=90):
         time=now(),
         source="Синтетика RU / EN" if not extra else "Синтетика RU / EN + ручные метки",
         config=dict(
-            normalization=2,
+            normalization=3,
             ngram=[2, 4],
             analyzer="char_wb",
             k=K,

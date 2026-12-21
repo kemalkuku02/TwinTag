@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="340" viewBox="0 0 1200 340" role="img" aria-labelledby="title description">
+  <title id="title">TwinTag — сопоставление прайсов</title>
+  <desc id="description">Galaxy S23 совпадает с карточкой. Версию S23+ нужно проверить.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2=".6">
+      <stop stop-color="#101c37"/><stop offset="1" stop-color="#143d99"/>
+    </linearGradient>
+    <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.15" fill="#c1d9ff" opacity=".18"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="340" rx="22" fill="url(#bg)"/>
+  <rect x="564" width="636" height="340" rx="22" fill="url(#grid)"/>
+  <g font-family="Segoe UI,Arial,sans-serif" fill="#fff">
+    <g transform="translate(58,61) scale(2)">
+      <path fill="#fff" d="M1 4h15l14 14-13 13L1 15Z"/>
+      <path fill="#5399ff" stroke="#12244e" stroke-width="2" d="M15 2h13l7 8v7L21 31 8 18Z"/>
+      <circle fill="white" cx="25" cy="10" r="2.6"/>
+    </g>
+    <text x="146" y="115" font-weight="700" font-size="66" letter-spacing="-2">TwinTag</text>
+    <text x="60" y="184" font-size="29">Сопоставление прайсов</text>
+    <text x="60" y="222" font-size="29">и сравнение закупочных цен</text>
+    <text x="62" y="288" font-size="17" font-weight="600" letter-spacing="2" fill="#a9c7ff">CATBOOST  /  FASTAPI  /  REACT</text>
+    <g transform="translate(596 51)">
+      <rect width="544" height="238" rx="18" fill="#f7faff"/>
+      <g fill="#536682" font-size="15" font-weight="700" letter-spacing="1.6">
+        <text x="28" y="39">ПРАЙС</text><text x="318" y="39">КАТАЛОГ</text>
+      </g>
+      <path stroke="#d7e1ef" d="M0 58H544M28 148H516"/>
+      <g font-size="24" font-weight="600" fill="#152749">
+        <text x="28" y="99">Galaxy S23</text><text x="318" y="99">Galaxy S23</text>
+        <text x="28" y="188">Galaxy S23<tspan fill="#b44e14">+</tspan></text>
+        <text x="318" y="188">Galaxy S23</text>
+      </g>
+      <g font-size="17" fill="#576984">
+        <text x="28" y="126">256 ГБ, чёрный</text><text x="28" y="215">256 ГБ, чёрный</text>
+        <text x="318" y="126" fill="#086850">Совпадение</text>
+        <text x="318" y="215" fill="#a94a13">Проверить версию</text>
+      </g>
+      <circle cx="240" cy="103" r="21" fill="#d2f6e8"/>
+      <path d="m231 103 6 6 12-13" stroke="#087552" stroke-linecap="round" stroke-linejoin="round" stroke-width="4" fill="none"/>
+      <circle cx="240" cy="192" r="21" fill="#ffead2"/>
+      <path d="M240 181v13m0 7v1" stroke="#b6550e" stroke-width="4" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

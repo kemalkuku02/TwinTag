@@ -2,11 +2,13 @@ import json
 import os
 import time
 import zlib
+from contextlib import contextmanager
 from pathlib import Path
 
 import sqlalchemy as s
 
 from domain import empty, uid
+from records_v3 import digest, records, sync
 
 root = Path(os.getenv("STATE", "state"))
 root.mkdir(exist_ok=True)
@@ -49,7 +51,9 @@ def init():
         for name in ["mine", "demo"]:
             if not c.scalar(s.select(spaces.c.id).where(spaces.c.id == name)):
                 c.execute(
-                    spaces.insert().values(id=name, body=json.dumps(empty()), version=0)
+                    spaces.insert().values(
+                        id=name, body=pack(c, name, empty()), version=0
+                    )
                 )
 
 
@@ -78,7 +82,11 @@ def pack(c, name, d):
         c.execute(history.insert().values(space=name, ref=ref, payload=payload))
         return ref
 
-    current = dict(d, runs=[], archives={})
+    current = dict(d, runs=[])
+    if "archives" in d:
+        current["archives"] = {}
+    for group in ("products", "offers"):
+        current.pop(group)
     for run in d["runs"]:
         entry = run.copy()
         if "rows" in entry:
@@ -96,10 +104,86 @@ def pack(c, name, d):
     return json.dumps(current, ensure_ascii=False)
 
 
-def read(name):
-    with db.connect() as c:
+@contextmanager
+def snapshot():
+    # Keep metadata and all requested records on the same committed revision.
+    c = db.connect()
+    try:
+        if c.dialect.name == "postgresql":
+            c = c.execution_options(isolation_level="REPEATABLE READ")
+        else:
+            c.exec_driver_sql("BEGIN")
+        yield c
+    finally:
+        c.close()
+
+
+def read(name, metadata_only=False):
+    with snapshot() as c:
         r = c.execute(spaces.select().where(spaces.c.id == name)).one()
-        return json.loads(r.body), r.version
+        doc = json.loads(r.body)
+        if metadata_only:
+            return doc, r.version
+        doc.update(products={}, offers={})
+        t = records.c
+        for kind, body in c.execute(
+            s.select(t.kind, t.body).where(t.space == name).order_by(t.kind, t.position)
+        ):
+            key, item = json.loads(body)
+            doc[kind][key] = item
+        return doc, r.version
+
+
+def offer_page(name, q, vendor, status, low, high, conflict, noid, page, size):
+    from views import pick
+
+    t = records.c
+    filters = [t.space == name, t.kind == "offers", t.active, t.score.between(low, high)]
+    if q:
+        filters.append(t.search.contains(q.lower(), autoescape=True))
+    if vendor:
+        filters.append(t.vendor == vendor)
+    if status:
+        filters.append(t.status == status)
+    if conflict:
+        filters.append(t.conflict)
+    if noid:
+        filters.append(t.noid)
+    with snapshot() as c:
+        total = c.scalar(s.select(s.func.count()).select_from(records).where(*filters))
+        query = (
+            s.select(t.body)
+            .where(*filters)
+            .order_by(t.position)
+            .limit(size)
+            .offset(page * size)
+        )
+        items = [json.loads(body)[1] for body in c.scalars(query)]
+        keys = [
+            x.get("link") or next((a["id"] for a in x.get("candidates", [])), None)
+            for x in items
+        ]
+        titles = {}
+        if any(keys):
+            query = s.select(t.body).where(
+                t.space == name,
+                t.kind == "products",
+                t.ref.in_([digest(k) for k in keys if k]),
+            )
+            titles = {k: p["title"] for k, p in map(json.loads, c.scalars(query))}
+        return dict(
+            total=total,
+            rows=[
+                dict(
+                    pick(
+                        x,
+                        "key sku title vendor status initial current reason source score price currency run",
+                    ),
+                    candidate=titles.get(k),
+                )
+                for x, k in zip(items, keys)
+            ],
+        )
 
 
 def save(name, d, v, job=None):
@@ -113,6 +197,8 @@ def save(name, d, v, job=None):
             .values(version=v + 1, body=pack(c, name, d))
         ).rowcount:
             raise ValueError("Версия устарела, повторите")
+        for group in ("products", "offers"):
+            sync(c, name, group, d[group])
 
 
 def enqueue(name, kind, p):

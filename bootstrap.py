@@ -15,7 +15,10 @@ if __name__ == "__main__":
     from sheets import digest
     from storage import read
 
-    for version in set(read("mine")[0]["models"] + read("demo")[0]["models"]):
+    for version in set(
+        read("mine", metadata_only=True)[0]["models"]
+        + read("demo", metadata_only=True)[0]["models"]
+    ):
         cfg = report(version)
         model = load(version)
         if "controlHash" not in cfg:
